@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
-import { autoUpdater } from 'electron-updater';
+import electronUpdater from 'electron-updater';
 import {
   createInitialUpdaterState,
   formatUpdaterError,
   sanitizeProgressPercent,
   type UpdaterState,
 } from '../shared/updater';
+
+const { autoUpdater } = electronUpdater;
 
 /**
  * GitHub Releases auto-updater powered by `electron-updater`.
