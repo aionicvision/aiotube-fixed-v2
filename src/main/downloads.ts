@@ -94,8 +94,11 @@ export class DownloadManager {
 
   cancel(id: string): void {
     const item = this.activeItems.get(id);
-    if (item && !item.isDestroyed()) {
+    if (!item) return;
+    try {
       item.cancel();
+    } catch {
+      // The download already finished or was released.
     }
   }
 
