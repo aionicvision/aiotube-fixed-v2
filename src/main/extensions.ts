@@ -515,10 +515,7 @@ export class ExtensionHost {
     this.lastError = null;
     this.onChanged();
     try {
-      await updateExtensions({
-        session: this.webSession,
-        extensionsPath: this.extensionsPath,
-      });
+      await updateExtensions(this.webSession);
       this.syncKnownExtensionsAndApplyDisabled();
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Extension update check failed.';
