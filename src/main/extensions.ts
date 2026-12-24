@@ -236,7 +236,8 @@ export class ExtensionHost {
       const modulePath = resolveModulePath('electron-chrome-extensions');
 
       this.chromeExtensions = new ElectronChromeExtensions({
-        license: 'GPL-3.0',
+        // Spread keeps `license` at runtime even though the typings do not declare it.
+        ...({ license: 'GPL-3.0' } as object),
         session: this.webSession,
         ...(modulePath ? { modulePath } : {}),
         createTab: async (details) => {
