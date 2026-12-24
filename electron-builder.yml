@@ -1,0 +1,70 @@
+appId: org.aiotube.browser
+productName: aiotube
+copyright: Copyright (c) 2026 aiotube Contributors
+asar: true
+
+directories:
+  buildResources: resources
+  output: release
+
+files:
+  - out/**/*
+  - package.json
+
+asarUnpack:
+  - "node_modules/electron-chrome-extensions/dist/**/*"
+  - "node_modules/electron-chrome-web-store/dist/**/*"
+
+extraResources:
+  - from: bin/aio-net.exe
+    to: bin/aio-net.exe
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+  executableName: aiotube
+  requestedExecutionLevel: asInvoker
+  artifactName: aiotube-Setup-${version}.${ext}
+  protocols:
+    - name: HTTP URL
+      schemes:
+        - http
+    - name: HTTPS URL
+      schemes:
+        - https
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: aiotube
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  uninstallDisplayName: aiotube
+  deleteAppDataOnUninstall: false
+
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+# Auto-update via GitHub Releases (electron-updater).
+# Uncomment and replace with your GitHub repository before cutting a v* release.
+# Without this block, packaged builds gracefully disable auto-updates.
+# publish:
+#   - provider: github
+#     owner: YOUR_GITHUB_USERNAME
+#     repo: YOUR_REPO_NAME
+#     releaseType: release

@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+release/
+bin/
+engine-src/
+*.log
+.DS_Store
+Thumbs.db
+.playwright-cli/
+.env
+.env.local
+*.pfx
+*.p12
+*.cer

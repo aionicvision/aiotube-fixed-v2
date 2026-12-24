@@ -1,0 +1,95 @@
+name: Build Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build AIO Net engine (Shroudly)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git clone https://github.com/umutxyp/Shroudly engine-src
+          git -C engine-src checkout 668c67be14cd76baafbf055f8d9bdefb70ac081f
+          pip install ziglang==0.17.1
+          New-Item -ItemType Directory -Force bin | Out-Null
+          $src = (Get-ChildItem engine-src/core/src/*.c).FullName
+          python -m ziglang cc -target x86_64-windows-gnu -std=c11 -O2 -o bin/aio-net.exe $src -lws2_32 -liphlpapi
+          if (-not (Test-Path -Path 'bin/aio-net.exe')) {
+            throw 'Build failed: bin/aio-net.exe was not produced.'
+          }
+          if (Test-Path -Path 'engine-src/LICENSE') {
+            Copy-Item -Path 'engine-src/LICENSE' -Destination 'THIRD_PARTY_SHROUDLY_LICENSE.txt' -Force
+            Add-Content -Path 'THIRD_PARTY_NOTICES.md' -Value "`n---`n`n## Verbatim Upstream Engine License (copied at build time)`n"
+            Get-Content -Path 'engine-src/LICENSE' | Add-Content -Path 'THIRD_PARTY_NOTICES.md'
+          }
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Electron app
+        run: npm run build:desktop
+
+      # Optional code signing (disabled by default; see README.md "Code signing").
+      # To enable:
+      # 1. Add WINDOWS_CSC_LINK (base64-encoded .pfx) and WINDOWS_CSC_KEY_PASSWORD secrets in GitHub.
+      # 2. Change `if: ${{ false }}` to `if: ${{ env.WINDOWS_CSC_LINK != '' }}` and pass CSC_LINK/CSC_KEY_PASSWORD
+      #    to the electron-builder step below.
+      - name: Code signing notice (disabled)
+        if: ${{ false }}
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: |
+          Write-Host 'Code signing placeholder step is disabled. See README.md to enable.'
+
+      - name: Package Windows NSIS installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Compute SHA-256 checksum
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $installer = "release/aiotube-Setup-$version.exe"
+          if (-not (Test-Path -Path $installer)) {
+            throw "Expected installer missing: $installer"
+          }
+          $hash = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  aiotube-Setup-$version.exe" | Set-Content -Path "$installer.sha256" -Encoding ascii
+          Write-Host "SHA-256: $hash"
+
+      - name: Upload installer and checksum
+        uses: actions/upload-artifact@v6
+        with:
+          name: aiotube-windows-x64
+          path: |
+            release/aiotube-Setup-*.exe
+            release/aiotube-Setup-*.exe.sha256
+          if-no-files-found: error

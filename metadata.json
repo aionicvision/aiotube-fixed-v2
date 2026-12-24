@@ -1,0 +1,6 @@
+{
+  "name": "aiotube",
+  "description": "Personal Windows desktop web browser with encrypted DNS, censorship resistance, and ad blocking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

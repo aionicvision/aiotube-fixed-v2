@@ -1,0 +1,47 @@
+{
+  "name": "aiotube",
+  "productName": "aiotube",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal Windows desktop web browser with encrypted DNS, censorship resistance, and ad blocking.",
+  "author": "aiotube Contributors",
+  "license": "MIT",
+  "main": "./out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config preview/vite.config.ts --port=3000 --host=0.0.0.0",
+    "dev:desktop": "electron-vite dev",
+    "build": "vite build --config preview/vite.config.ts",
+    "build:desktop": "electron-vite build",
+    "preview": "vite preview --config preview/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "tsx --test src/shared/*.test.ts",
+    "clean": "rm -rf dist out release",
+    "lint": "tsc -p tsconfig.preview.json --noEmit",
+    "dist:win": "npm run build:desktop && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "electron-chrome-extensions": "4.10.0",
+    "electron-chrome-web-store": "0.13.0",
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.21",
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^5.0.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "~6.0.2",
+    "vite": "^7.3.1"
+  }
+}
