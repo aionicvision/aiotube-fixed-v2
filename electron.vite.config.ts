@@ -3,6 +3,15 @@ import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// CI has no interactive terminal; electron-vite still calls these functions.
+if (!process.stdout.isTTY) {
+  Object.assign(process.stdout, {
+    clearLine: () => true,
+    cursorTo: () => true,
+    moveCursor: () => true,
+  });
+}
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
