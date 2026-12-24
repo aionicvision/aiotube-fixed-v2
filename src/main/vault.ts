@@ -325,16 +325,8 @@ export class PasswordVault {
     this.lastCopiedValue = password;
 
     this.clipboardTimer = setTimeout(() => {
-      try {
-        if (this.lastCopiedValue !== null && clipboard.readText() === this.lastCopiedValue) {
-          clipboard.clear();
-        }
-      } catch {
-        // Ignore clipboard errors on shutdown.
-      } finally {
-        this.lastCopiedValue = null;
-        this.clipboardTimer = null;
-      }
+      this.clipboardTimer = null;
+      void this.clearClipboardIfOurs();
     }, CLIPBOARD_CLEAR_DELAY_MS);
 
     return true;
@@ -415,15 +407,19 @@ export class PasswordVault {
       clearTimeout(this.clipboardTimer);
       this.clipboardTimer = null;
     }
-    if (this.lastCopiedValue !== null) {
-      try {
-        if (clipboard.readText() === this.lastCopiedValue) {
-          clipboard.clear();
-        }
-      } catch {
-        // Ignore clipboard errors.
+    void this.clearClipboardIfOurs();
+  }
+
+  private async clearClipboardIfOurs(): Promise<void> {
+    const copied = this.lastCopiedValue;
+    if (copied === null) return;
+    this.lastCopiedValue = null;
+    try {
+      if ((await clipboard.readText()) === copied) {
+        await clipboard.clear();
       }
-      this.lastCopiedValue = null;
+    } catch {
+      // Ignore clipboard errors.
     }
   }
 
